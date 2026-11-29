@@ -3,7 +3,7 @@
 [![CI](https://github.com/rekordcloud/sonovault-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/rekordcloud/sonovault-mcp/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/sonovault-mcp)](https://www.npmjs.com/package/sonovault-mcp)
 
-MCP server for the **[SonoVault](https://sonovault.now)** music metadata API. Gives Claude, Cursor, and any MCP client search across 93M+ tracks, artists, labels, and releases, with full metadata per result: genre, BPM, musical key, label, release dates, artist credits, ISRC and ISWC codes, and cross-platform IDs (Spotify, Apple Music, Tidal, Beatport, Discogs, MusicBrainz, YouTube).
+MCP server for the **[SonoVault](https://sonovault.now)** music metadata API. Gives Claude, Cursor, and any MCP client search across 93M+ tracks, artists, labels, and releases, with full metadata per result: genre, BPM, musical key, label, release dates, artist credits, ISRC and ISWC codes, and cross-platform IDs (Spotify, Apple Music, Tidal, Beatport, Discogs, MusicBrainz, YouTube, Deezer, SoundCloud).
 
 Ask your assistant things like:
 
@@ -90,7 +90,7 @@ Any client that speaks MCP over stdio works. Command: `npx -y sonovault-mcp` wit
 | `get_track` | Fetch a track by SonoVault ID, with BPM and musical key. |
 | `get_work_codes` | Recording to composition: the ISWC(s) behind a recording. |
 | `get_recordings_of_work` | Composition to recordings: every recording of an ISWC. |
-| `get_platform_links` | One track's ID and deep link on all 7 platforms, from any ID or ISRC. |
+| `get_platform_links` | One track's ID and deep link on all 9 platforms, from any ID or ISRC. |
 | `resolve_tracks` | Bulk resolve up to 100 track names, ISRCs, or platform IDs. |
 | `search_artists`, `get_artist_releases` | Artist search and discography, with Wikidata and MusicBrainz identifiers. |
 | `search_labels`, `get_label_releases` | Label search and catalog, optionally for one release date or a date range. |
@@ -149,7 +149,7 @@ Aggregated and deduplicated from MusicBrainz, Discogs, Spotify, Apple Music, Tid
 
 ### How is this different from a Spotify API integration?
 
-Single-platform APIs return their own IDs only. SonoVault resolves one recording to its IDs on all seven supported platforms, keyed by ISRC, and adds identifiers (ISRC, ISWC) that platform APIs don't expose. Comparison: [sonovault.now/compare/spotify-api](https://sonovault.now/compare/spotify-api).
+Single-platform APIs return their own IDs only. SonoVault resolves one recording to its IDs on all nine supported platforms, keyed by ISRC, and adds identifiers (ISRC, ISWC) that platform APIs don't expose. Comparison: [sonovault.now/compare/spotify-api](https://sonovault.now/compare/spotify-api).
 
 ### Is my API key sent anywhere besides SonoVault?
 

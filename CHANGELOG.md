@@ -5,6 +5,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-29
+
+### Added
+
+- Deezer and SoundCloud are now link platforms. `get_platform_links` accepts `deezer_id` and `soundcloud_id` (a numeric string) and can return `deezer` and `soundcloud` links, and `resolve_tracks` accepts `input_type` `deezer_id` and `soundcloud_id`.
+
+### Changed
+
+- Requires `sonovault` ^4.7.0.
+
 ## [1.4.0] - 2026-11-22
 
 ### Added

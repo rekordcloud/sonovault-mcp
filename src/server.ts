@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { SonoVault, SonoVaultError } from "sonovault";
 import { z } from "zod";
 
-export const SERVER_VERSION = "1.4.0";
+export const SERVER_VERSION = "1.5.0";
 
 /** Serialize an API result as a pretty-printed JSON text block. */
 function json(data: unknown) {
@@ -115,7 +115,7 @@ export function createServer(sv: SonoVault): McpServer {
     {
       title: "Cross-platform links",
       description:
-        "Resolve a track to its ID and deep link on every supported platform: Spotify, Apple Music, Tidal, Beatport, Discogs, MusicBrainz, YouTube. Identify the track by exactly one of: SonoVault id, ISRC, or any platform's ID.",
+        "Resolve a track to its ID and deep link on every supported platform: Spotify, Apple Music, Tidal, Beatport, Discogs, MusicBrainz, YouTube, Deezer, SoundCloud. Identify the track by exactly one of: SonoVault id, ISRC, or any platform's ID.",
       inputSchema: {
         id: z.number().int().optional().describe("SonoVault track ID"),
         isrc: z.string().optional(),
@@ -129,6 +129,8 @@ export function createServer(sv: SonoVault): McpServer {
           .describe("Discogs track key: release ID plus track position, e.g. '2844-A'. A bare release ID matches nothing."),
         musicbrainz_id: z.string().optional(),
         youtube_id: z.string().optional(),
+        deezer_id: z.string().optional(),
+        soundcloud_id: z.string().optional().describe("SoundCloud track ID, a numeric string"),
       },
     },
     wrap(async (params) => sv.tracks.links(params)),
@@ -139,7 +141,7 @@ export function createServer(sv: SonoVault): McpServer {
     {
       title: "Bulk resolve",
       description:
-        "Resolve up to 100 inputs in one call to canonical tracks plus cross-platform links. input_type picks the key: 'track_name' (items are {artist, title} objects), 'isrc', 'sonovault_id', or a platform id type ('spotify_id', 'applemusic_id', 'tidal_id', 'beatport_id', 'discogs_id', 'musicbrainz_id'). A discogs_id item is a Discogs track key (release ID plus track position, e.g. '2844-A'), not a bare release ID. Each matched track carries the same fields as get_track, including BPM and musical key. Costs one API credit per line.",
+        "Resolve up to 100 inputs in one call to canonical tracks plus cross-platform links. input_type picks the key: 'track_name' (items are {artist, title} objects), 'isrc', 'sonovault_id', or a platform id type ('spotify_id', 'applemusic_id', 'tidal_id', 'beatport_id', 'discogs_id', 'musicbrainz_id', 'deezer_id', 'soundcloud_id'). A discogs_id item is a Discogs track key (release ID plus track position, e.g. '2844-A'), not a bare release ID. Each matched track carries the same fields as get_track, including BPM and musical key. Costs one API credit per line.",
       inputSchema: {
         input_type: z.enum([
           "track_name",
@@ -151,6 +153,8 @@ export function createServer(sv: SonoVault): McpServer {
           "beatport_id",
           "discogs_id",
           "musicbrainz_id",
+          "deezer_id",
+          "soundcloud_id",
         ]),
         items: z
           .array(z.union([z.string(), z.object({ artist: z.string(), title: z.string() })]))

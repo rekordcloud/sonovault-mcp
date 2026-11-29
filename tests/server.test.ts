@@ -172,6 +172,52 @@ describe("sonovault-mcp", () => {
     expect(parsed.results[0].status).toBe("matched");
   });
 
+  it("get_platform_links passes deezer_id and soundcloud_id through", async () => {
+    const calls: unknown[] = [];
+    const sv = fakeSv({
+      tracks: {
+        links: async (p: unknown) => (
+          calls.push(p),
+          {
+            track_id: 123,
+            title: TRACK.title,
+            links: [
+              { source: "deezer", external_id: "3135556", url: "https://www.deezer.com/track/3135556" },
+              { source: "soundcloud", external_id: "255227981", url: "https://soundcloud.com/daftpunk/one-more-time" },
+            ],
+          }
+        ),
+      },
+    });
+    const c = await connect(sv);
+    const result = await c.callTool({ name: "get_platform_links", arguments: { deezer_id: "3135556" } });
+    await c.callTool({ name: "get_platform_links", arguments: { soundcloud_id: "255227981" } });
+    expect(calls).toEqual([{ deezer_id: "3135556" }, { soundcloud_id: "255227981" }]);
+    const parsed = JSON.parse((result.content as Array<{ text: string }>)[0].text);
+    expect(parsed.links.map((l: { source: string }) => l.source)).toEqual(["deezer", "soundcloud"]);
+  });
+
+  it("resolve_tracks accepts deezer_id and soundcloud_id input types", async () => {
+    const calls: unknown[] = [];
+    const sv = fakeSv({
+      tracks: {
+        resolve: async (b: unknown) => (
+          calls.push(b),
+          { results: [], partial: false, processed: 0, credits_used: 0, credits_remaining: 1000, message: null }
+        ),
+      },
+    });
+    const c = await connect(sv);
+    for (const [input_type, item] of [["deezer_id", "3135556"], ["soundcloud_id", "255227981"]]) {
+      const result = await c.callTool({ name: "resolve_tracks", arguments: { input_type, items: [item] } });
+      expect(result.isError).toBeFalsy();
+    }
+    expect(calls).toEqual([
+      { input_type: "deezer_id", items: ["3135556"] },
+      { input_type: "soundcloud_id", items: ["255227981"] },
+    ]);
+  });
+
   it("rejects invalid arguments via schema validation", async () => {
     const result = await client.callTool({
       name: "search_tracks",
