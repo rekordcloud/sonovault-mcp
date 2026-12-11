@@ -97,6 +97,7 @@ Any client that speaks MCP over stdio works. Command: `npx -y sonovault-mcp` wit
 | `get_release_by_upc` | The release behind a UPC, EAN or GTIN barcode. `search_releases` returns each result's `digital_upc`, so album to UPC works too. |
 | `search_releases`, `get_release` | Release search, and tracklists with ISRCs, BPM and key in playing order with disc and track numbers, plus MusicBrainz release and release-group ids. `get_release` also lists the real editions behind a release, each with its own label and catalog number, and takes an `edition` id to render that edition's numbering. |
 | `list_genres` | The canonical genre hierarchy. |
+| `list_catalog_changes` | Tracks, releases, artists and labels that were removed, merged or legally corrected, so stored SonoVault IDs can be checked. Free, no quota use. `get_track` returns `merged_into` for a merged ID. |
 | `browse_tracks` | Discover by label, artist, genre, or year (paid tier). |
 
 All tools are read-only. Most work on the free tier; `browse_tracks` needs a paid plan.

@@ -5,6 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-11
+
+### Added
+
+- `list_catalog_changes`: the catalog change feed (`GET /v1/changes`), records that were removed, merged into another record, or corrected for legal reasons, with a `cursor` to continue from. Free: does not count toward the monthly quota.
+- `get_track` describes `merged_into` (set when the ID was merged into another track) and the 410 error for a removed track.
+
+### Changed
+
+- Requires `sonovault` ^4.8.0.
+
 ## [1.5.0] - 2026-11-29
 
 ### Added

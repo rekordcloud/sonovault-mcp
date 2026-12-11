@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { SonoVault, SonoVaultError } from "sonovault";
 import { z } from "zod";
 
-export const SERVER_VERSION = "1.5.0";
+export const SERVER_VERSION = "1.6.0";
 
 /** Serialize an API result as a pretty-printed JSON text block. */
 function json(data: unknown) {
@@ -64,7 +64,7 @@ export function createServer(sv: SonoVault): McpServer {
     "get_track",
     {
       title: "Get track by ID",
-      description: "Fetch one track by its SonoVault track ID, with full metadata (ISRC, genre, duration, BPM, musical key, artist credits, releases). Tempo and key: " + KEY_BPM,
+      description: "Fetch one track by its SonoVault track ID, with full metadata (ISRC, genre, duration, BPM, musical key, artist credits, releases). If the ID was merged into another track, returns that track with merged_into set to its ID; a track removed from the catalog returns an HTTP 410 error. Tempo and key: " + KEY_BPM,
       inputSchema: { id: z.number().int().describe("SonoVault track ID") },
     },
     wrap(async ({ id }) => sv.tracks.get(id)),
@@ -271,6 +271,20 @@ export function createServer(sv: SonoVault): McpServer {
       inputSchema: {},
     },
     wrap(async () => sv.genres.list()),
+  );
+
+  server.registerTool(
+    "list_catalog_changes",
+    {
+      title: "Catalog change feed",
+      description:
+        "Records removed from the SonoVault catalog, merged into another record, or corrected for legal reasons, oldest first. Each change has seq, entity_type (track, release, artist, label), entity_id, kind (removed, merged, corrected), merged_into (the replacing ID for merged, else null), reason and created_at. Use it to check whether stored SonoVault IDs are still valid: delete removed ones, replace merged ones with merged_into, re-fetch corrected ones. Pass the returned next_cursor as cursor to continue; has_more says whether more events are waiting. Free: does not count toward the monthly quota.",
+      inputSchema: {
+        cursor: z.string().regex(/^\d+$/, "Expected a next_cursor value").optional().describe("next_cursor from a previous call; omit to start from the beginning"),
+        limit: z.number().int().min(1).max(1000).optional().describe("Events per page (default 500)"),
+      },
+    },
+    wrap(async ({ cursor, limit }) => sv.changes.list({ cursor, limit })),
   );
 
   server.registerTool(

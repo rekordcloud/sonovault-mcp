@@ -67,6 +67,14 @@ function fakeSv(overrides: Record<string, unknown> = {}) {
       }),
     },
     genres: { list: async () => ({ genres: [{ id: 1, name: "House", type: "main" }] }) },
+    changes: {
+      list: async (p: { cursor?: string; limit?: number }) => ({
+        changes: [{ seq: 42, entity_type: "track", entity_id: 51007231, kind: "merged", merged_into: 17725318, reason: "duplicate", created_at: "2026-12-11T09:20:45.000Z" }],
+        next_cursor: "42",
+        has_more: false,
+        _params: p,
+      }),
+    },
     ...overrides,
   } as unknown as SonoVault;
 }
@@ -100,6 +108,7 @@ describe("sonovault-mcp", () => {
         "get_release_by_upc",
         "get_track",
         "get_work_codes",
+        "list_catalog_changes",
         "list_genres",
         "lookup_isrc",
         "resolve_tracks",
@@ -121,6 +130,20 @@ describe("sonovault-mcp", () => {
     expect(body.upc).toBe("724384960650");
     expect(body.results[0].title).toBe("Discovery");
     expect(body.results[0].formats).toEqual(["digital"]);
+  });
+
+  it("list_catalog_changes passes cursor and limit through and returns the page", async () => {
+    const result = await client.callTool({ name: "list_catalog_changes", arguments: { cursor: "41", limit: 10 } });
+    const body = JSON.parse((result.content as Array<{ type: string; text: string }>)[0].text);
+    expect(result.isError).toBeFalsy();
+    expect(body._params).toEqual({ cursor: "41", limit: 10 });
+    expect(body.changes[0]).toMatchObject({ kind: "merged", merged_into: 17725318 });
+    expect(body.next_cursor).toBe("42");
+  });
+
+  it("list_catalog_changes rejects a cursor that is not a feed position", async () => {
+    const result = await client.callTool({ name: "list_catalog_changes", arguments: { cursor: "abc" } });
+    expect(result.isError).toBe(true);
   });
 
   it("search_tracks returns track JSON", async () => {
